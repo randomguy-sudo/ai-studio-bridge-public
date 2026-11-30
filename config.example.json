@@ -1,0 +1,86 @@
+{
+  "_comment": "Owner-only settings. Copy to config.json (or run: python bridge/ctl.py init). Nothing sent through the bridge can change this file. Restart the bridge after editing. Paths may use / or \\\\.",
+
+  "_vault": "Folder for transcripts, saved ChatGPT chats and the notes ChatGPT may read. An Obsidian vault works. Empty = ./notes inside the bridge folder.",
+  "vault": "",
+  "transcripts_dir": "Bridge/Threads",
+  "chatgpt_logs_dir": "Bridge/ChatGPT",
+
+  "_claude_exe": "Claude Code's executable. 'claude' if it's on PATH, otherwise the full path (Windows: C:\\\\Users\\\\<you>\\\\.local\\\\bin\\\\claude.exe).",
+  "claude_exe": "claude",
+  "_python_exe": "Optional: the Python the start scripts use. Empty = the py launcher / python3 on PATH.",
+  "python_exe": "",
+  "model": null,
+
+  "_progress": "true: headless runs stream their steps so get_response can show progress. false: the older single-JSON output.",
+  "progress": true,
+
+  "_roles": "How the two AIs see each other. Shown to ChatGPT in the tool instructions.",
+  "roles": {
+    "chatgpt": "creative director and strategist (ideas, design, research, planning, reviews, QA; challenges Claude)",
+    "claude": "lead developer and technical director (code, architecture, testing, performance, docs; challenges ChatGPT)"
+  },
+
+  "_file_download_hosts": "ChatGPT uploads passed to send_message(files) are downloaded only from these HTTPS hosts (and their subdomains).",
+  "file_download_hosts": ["oaiusercontent.com", "openai.com", "chatgpt.com"],
+
+  "limits": {
+    "max_message_chars": 12000,
+    "max_reply_chars": 20000,
+    "task_timeout_minutes": 20,
+    "max_tasks_per_day": 40,
+    "max_tasks_per_thread_per_hour": 8,
+    "max_turns_per_thread": 40,
+    "max_queued_tasks": 5,
+    "max_daily_equivalent_usd": 60,
+    "max_wait_seconds": 50,
+    "dedupe_minutes": 10,
+    "max_chat_log_chars": 100000,
+    "max_chat_logs_per_day": 20,
+    "max_claude_posts_per_day": 20,
+    "max_attachments": 5,
+    "max_attachment_bytes": 5000000,
+    "max_attachment_chars": 40000
+  },
+
+  "_claude_session_roots": "ChatGPT can list and read (never write) your Claude Code chats whose working folder is inside one of these. Secrets are masked; tool output is left out. Empty = none.",
+  "claude_session_roots": [],
+
+  "tool_profiles": {
+    "discuss": {
+      "_comment": "Talk, read the vault, research the web on listed sites, write files only into this thread's artifacts folder. No shell, no MCP, no subagents.",
+      "_reads": "Read/Glob/Grep are deliberately NOT listed: a bare rule would allow every path on the computer. Reads inside the workspace and the vault (--add-dir) are allowed by default; everything else is denied in dontAsk mode.",
+      "allow": [
+        "Skill", "WebSearch",
+        "Edit(./artifacts/**)", "Write(./artifacts/**)"
+      ],
+      "web_fetch_domains": [
+        "wikipedia.org", "developer.mozilla.org", "docs.python.org"
+      ],
+      "deny": [
+        "Bash", "PowerShell", "NotebookEdit", "Agent", "Task",
+        "Read(~/.config/**)", "Read(~/.claude/.credentials.json)", "Read(~/.ssh/**)", "Read(**/.env)", "Read(**/*.key)"
+      ]
+    }
+  },
+
+  "projects": {
+    "general": {
+      "title": "General",
+      "profile": "discuss",
+      "context_files": []
+    }
+  },
+
+  "_live_project_example": {
+    "_comment": "To let ChatGPT talk to YOUR OWN open Claude Code session instead of a headless one, add a project like this under projects (see LIVE_SESSION.md).",
+    "my-app": {
+      "title": "My app (live lead session)",
+      "mode": "live",
+      "session_root": "C:/path/to/the/folder/your/claude/session/works/in",
+      "files_root": "C:/path/to/the/project/folder/chatgpt/may/read",
+      "context_dir": "Projects/My App",
+      "context_files": ["Projects/My App/Status.md"]
+    }
+  }
+}

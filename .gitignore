@@ -1,0 +1,14 @@
+# Your own settings: paths, projects, limits. Copy config.example.json (or run bridge/ctl.py init).
+config.json
+# Runtime state: task database, audit log, Claude run files, tunnel profile and logs
+state/
+# Files Claude writes and files ChatGPT sends during bridge threads
+workspaces/
+# The default notes folder (transcripts, saved chats)
+notes/
+# Downloaded tunnel-client binary (see README)
+bin/tunnel-client
+bin/tunnel-client.exe
+__pycache__/
+# ChatGPT data exports hold every chat on the account
+*.zip
