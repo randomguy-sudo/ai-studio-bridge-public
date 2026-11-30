@@ -9,5 +9,6 @@ fi
 # No Python found: set the STOP flag directly (the worker stops its Claude run and exits when it sees it)
 mkdir -p "$root/state"
 echo "Emergency stop at $(date) (set without Python)." >"$root/state/STOP"
-pkill -x tunnel-client || true
+[ -f "$root/state/tunnel.pid" ] && kill "$(cat "$root/state/tunnel.pid")" 2>/dev/null
+pkill -f -- "--profile-dir $root/state/tunnel" || true
 echo "STOP flag set and tunnel-client stopped. The worker ends its Claude run and exits within seconds."

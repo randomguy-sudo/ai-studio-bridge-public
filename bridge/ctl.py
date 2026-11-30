@@ -39,7 +39,8 @@ def stop():
         if tpid.isdigit() and "tunnel-client" in C.pid_command(tpid):
             C.kill_tree(tpid)
         os.remove(TUNNEL_PID)
-    C.kill_by_name("tunnel-client")
+    for tpid in C.bridge_tunnel_pids():  # only this bridge's tunnel, never every tunnel-client on the computer
+        C.kill_tree(tpid)
     C.audit("emergency_stop", killed_claude=pids, worker=worker)
     print(f"Stopped. Killed Claude runs {pids or 'none'}, worker {worker or 'none'}, tunnel-client.")
     print("The STOP flag blocks restarts until: python bridge/ctl.py clear-stop")

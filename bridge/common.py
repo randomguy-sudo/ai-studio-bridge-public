@@ -337,9 +337,30 @@ def kill_tree(pid):
             time.sleep(0.1)
 
 
-def kill_by_name(name):
-    """Stop every process with this executable name (the emergency stop uses it for tunnel-client)."""
+def bridge_tunnel_pids():
+    """PIDs of the tunnel-client processes that belong to THIS bridge: run from its bin/ folder or with its
+    state/tunnel profile. Any other tunnel-client on the computer (another bridge, or the real bridge while the
+    tests run a sandbox copy) is left alone."""
+    marks = [os.path.join(ROOT, "bin"), os.path.join(STATE, "tunnel")]
+    marks = {os.path.normcase(m) for p in marks for m in (p, os.path.realpath(p))}
     if IS_WIN:
-        subprocess.run(["taskkill", "/IM", name + ".exe", "/T", "/F"], capture_output=True, creationflags=NO_WINDOW)
+        ps = ("Get-CimInstance Win32_Process -Filter \"Name='tunnel-client.exe'\" | "
+              "ForEach-Object { \"$($_.ProcessId)`t$($_.ExecutablePath)`t$($_.CommandLine)\" }")
+        out = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True,
+                             text=True, creationflags=NO_WINDOW).stdout or ""
+        rows = [r.split("\t", 2) for r in out.splitlines() if r.count("\t") >= 2]
     else:
-        subprocess.run(["pkill", "-x", name], capture_output=True)
+        out = subprocess.run(["ps", "-axo", "pid=,command="], capture_output=True, text=True).stdout or ""
+        rows = []
+        for line in out.splitlines():
+            pid, _, cmd = line.strip().partition(" ")
+            exe = cmd.split(" ", 1)[0]
+            if os.path.basename(exe) == "tunnel-client":
+                rows.append((pid, exe, cmd))
+    pids = []
+    for pid, exe, cmd in rows:
+        exe_real = os.path.normcase(os.path.realpath(exe)) if exe else ""
+        cmd = os.path.normcase(cmd)
+        if pid.strip().isdigit() and any(under(m, exe_real) or m in cmd for m in marks):
+            pids.append(int(pid))
+    return pids

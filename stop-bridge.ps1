@@ -9,6 +9,6 @@ if ($py) {
     # No Python found: set the STOP flag directly (the worker stops its Claude run and exits when it sees it)
     New-Item -ItemType Directory -Force "$root\state" | Out-Null
     "Emergency stop at $(Get-Date -Format o) (set without Python)." | Set-Content "$root\state\STOP"
-    Get-Process tunnel-client -ErrorAction SilentlyContinue | Stop-Process -Force
+    Get-Process tunnel-client -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$root\bin\*" } | Stop-Process -Force
     Write-Host "STOP flag set and tunnel-client stopped. The worker ends its Claude run and exits within seconds."
 }
